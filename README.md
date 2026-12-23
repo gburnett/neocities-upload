@@ -5,6 +5,8 @@ Upload local files to a [neocities](http://neocities.org) site.
 
 Install
 -------
+Requires Node.js 22 or later.
+
 ```bash
 npm install -g neocities-upload
 ```

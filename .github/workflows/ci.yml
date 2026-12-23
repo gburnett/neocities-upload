@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      # Keep the lowest entry in step with "engines" in package.json.
+      matrix:
+        node-version: [22, 24, 26]
+    name: check (Node ${{ matrix.node-version }})
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          show-progress: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      # Not --silent: that would also hide the reason for a failed install.
+      - name: Install
+        run: npm ci --loglevel=error --no-audit --no-fund
+
+      - name: Lint
+        run: npm run --silent lint
+
+      # The dot reporter prints one character per test, plus failure details.
+      - name: Test
+        run: npm test --silent
+        env:
+          NODE_OPTIONS: --test-reporter=dot

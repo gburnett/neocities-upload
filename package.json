@@ -9,13 +9,10 @@
         "prompt": "^1.3.0",
         "recursive-readdir": "^2.2.3"
     },
-    "devDependencies": {
-        "jslint": "^0.12.1"
-    },
     "scripts": {
         "test": "node --test test/*.test.js",
-        "lint": "jslint ./lib/index.js",
-        "prepublish": "npm run lint"
+        "lint": "oxlint --deny-warnings lib test",
+        "prepublishOnly": "npm run lint"
     },
     "keywords": [
         "neocities"
@@ -36,5 +33,8 @@
     "bugs": {
         "url": "https://github.com/gburnett/neocities-upload/issues"
     },
-    "homepage": "https://github.com/gburnett/neocities-upload"
+    "homepage": "https://github.com/gburnett/neocities-upload",
+    "devDependencies": {
+        "oxlint": "^1.99.0"
+    }
 }

@@ -128,12 +128,18 @@ test('skips dotfiles and everything inside dot-folders', function () {
     assert.deepEqual(Object.keys(uploaded(run)), ['index.html']);
 });
 
-test('uploads node_modules and anything else that is not hidden', function () {
+test('skips node_modules folders at any depth, but uploads other files that are not hidden', function () {
     var run = ok(function (site) {
-        writeFiles(site, { 'index.html': 'hi', 'node_modules/x/index.js': 'm', 'package.json': '{}' });
+        writeFiles(site, {
+            'index.html': 'hi',
+            'package.json': '{}',
+            'node_modules/x/index.js': 'm',
+            'js/node_modules/y/index.js': 'm',
+            'js/app.js': 'app'
+        });
     });
 
-    assert.deepEqual(Object.keys(uploaded(run)).sort(), ['index.html', 'node_modules/x/index.js', 'package.json']);
+    assert.deepEqual(Object.keys(uploaded(run)).sort(), ['index.html', 'js/app.js', 'package.json']);
 });
 
 test('skips a symlink to a file outside the working folder, and says so on stderr', function () {

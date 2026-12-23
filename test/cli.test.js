@@ -10,7 +10,6 @@ var test = require('node:test'),
     fs = require('fs'),
     os = require('os'),
     path = require('path'),
-    util = require('util'),
     CLI = path.join(__dirname, '..', 'lib', 'index.js'),
     FAKE = path.join(__dirname, 'support', 'fake-environment.js'),
     CREDENTIALS = { username: 'alice', password: 's3cret' },
@@ -173,11 +172,11 @@ test('with an empty folder, still sends an upload request with no files', functi
     assert.deepEqual(run.requests[0].parts, []);
 });
 
-test('prints the response with util.inspect, not as JSON, and exits 0', function () {
+test('prints the response as a single line of JSON and exits 0', function () {
     var run = ok(function (site) { writeFiles(site, { 'index.html': 'hi' }); });
 
-    assert.equal(run.stdout, util.inspect(SUCCESS) + '\n');
-    assert.notEqual(run.stdout, JSON.stringify(SUCCESS) + '\n');
+    assert.equal(run.status, 0);
+    assert.equal(run.stdout, JSON.stringify(SUCCESS) + '\n');
     assert.equal(run.stderr, '');
 });
 
@@ -188,7 +187,7 @@ test('prints an API error response as ordinary output and still exits 0', functi
         });
 
     assert.equal(run.status, 0);
-    assert.equal(run.stdout, util.inspect(error) + '\n');
+    assert.equal(run.stdout, JSON.stringify(error) + '\n');
 });
 
 ['-q', '--quiet'].forEach(function (flag) {

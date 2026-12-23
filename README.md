@@ -19,3 +19,8 @@ Input your neocities login credentials at the prompt.
 This will upload any visible files in the current working directory, or subdirectories, to your neocities site.
 Uploaded files will retain the names used locally and overwrite any existing file of the same name.
 Success or failure is indicated in a string of json.
+
+To upload without printing the result, add `-q` or `--quiet`:
+```bash
+neocities-upload --quiet
+```

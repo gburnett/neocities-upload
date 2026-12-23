@@ -13,7 +13,7 @@
         "jslint": "^0.10.3"
     },
     "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1",
+        "test": "node --test test/*.test.js",
         "lint": "jslint ./lib/index.js",
         "prepublish": "npm run lint"
     },

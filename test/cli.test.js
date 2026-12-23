@@ -137,15 +137,32 @@ test('uploads node_modules and anything else that is not hidden', function () {
     assert.deepEqual(Object.keys(uploaded(run)).sort(), ['index.html', 'node_modules/x/index.js', 'package.json']);
 });
 
-test('follows a symlink to a file outside the working folder and uploads its contents', function () {
+test('skips a symlink to a file outside the working folder, and says so on stderr', function () {
     var outside = tempDir('neocities-upload-outside-'),
         run;
 
     fs.writeFileSync(path.join(outside, 'private.txt'), 'not for the site');
-    run = ok(function (site) { fs.symlinkSync(path.join(outside, 'private.txt'), path.join(site, 'linked.txt')); });
+    run = ok(function (site) {
+        writeFiles(site, { 'index.html': 'hi' });
+        fs.symlinkSync(path.join(outside, 'private.txt'), path.join(site, 'linked.txt'));
+    });
     fs.rmSync(outside, { recursive: true, force: true });
 
-    assert.deepEqual(uploaded(run), { 'linked.txt': 'not for the site' });
+    assert.equal(run.status, 0);
+    assert.deepEqual(uploaded(run), { 'index.html': 'hi' });
+    assert.equal(run.stderr, 'Skipping symlink: linked.txt\n');
+});
+
+test('skips symlinks inside the working folder too, to files and to folders', function () {
+    var run = ok(function (site) {
+        writeFiles(site, { 'index.html': 'hi', 'real/page.html': 'page' });
+        fs.symlinkSync(path.join(site, 'index.html'), path.join(site, 'home.html'));
+        fs.symlinkSync(path.join(site, 'real'), path.join(site, 'alias'));
+    });
+
+    assert.deepEqual(uploaded(run), { 'index.html': 'hi', 'real/page.html': 'page' });
+    assert.match(run.stderr, /^Skipping symlink: home\.html$/m);
+    assert.match(run.stderr, /^Skipping symlink: alias$/m);
 });
 
 test('with an empty folder, still sends an upload request with no files', function () {
@@ -195,16 +212,15 @@ test('ignores positional arguments and uploads the working folder anyway', funct
     assert.deepEqual(uploaded(run), { 'index.html': 'hi' });
 });
 
-test('a broken symlink escapes the try/catch and crashes before anything is uploaded', function () {
+test('skips a broken symlink and uploads the rest', function () {
     var run = ok(function (site) {
         writeFiles(site, { 'index.html': 'hi' });
         fs.symlinkSync(path.join(site, 'nowhere'), path.join(site, 'broken'));
     });
 
-    assert.notEqual(run.status, 0);
-    assert.equal(run.stdout, '');
-    assert.match(run.stderr, /ENOENT/);
-    assert.deepEqual(run.requests, []);
+    assert.equal(run.status, 0);
+    assert.deepEqual(uploaded(run), { 'index.html': 'hi' });
+    assert.equal(run.stderr, 'Skipping symlink: broken\n');
 });
 
 test('a prompt failure escapes the try/catch and crashes with an uncaught exception', function () {

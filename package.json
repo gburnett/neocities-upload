@@ -1,6 +1,6 @@
 {
     "name": "neocities-upload",
-    "version": "0.2.0",
+    "version": "1.0.0",
     "description": "Upload files to a neocities site",
     "dependencies": {
         "minimist": "^1.2.8",

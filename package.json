@@ -4,13 +4,13 @@
     "description": "Upload files to a neocities site",
     "main": "lib/index.js",
     "dependencies": {
-        "minimist": "^1.1.0",
+        "minimist": "^1.2.8",
         "neocities": "^0.0.3",
-        "prompt": "^1.0.0",
-        "recursive-readdir": "^2.0.0"
+        "prompt": "^1.3.0",
+        "recursive-readdir": "^2.2.3"
     },
     "devDependencies": {
-        "jslint": "^0.10.3"
+        "jslint": "^0.12.1"
     },
     "scripts": {
         "test": "node --test test/*.test.js",

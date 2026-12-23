@@ -222,22 +222,22 @@ test('skips a broken symlink and uploads the rest', function () {
     assert.equal(run.stderr, 'Skipping symlink: broken\n');
 });
 
-test('a prompt failure escapes the try/catch and crashes with an uncaught exception', function () {
+test('a prompt failure prints a one-line error and exits 1', function () {
     var run = runCli([], { promptError: 'canceled' }, function (site) { writeFiles(site, { 'index.html': 'hi' }); });
 
-    assert.notEqual(run.status, 0);
+    assert.equal(run.status, 1);
     assert.equal(run.stdout, '');
-    assert.match(run.stderr, /Error: canceled/);
+    assert.equal(run.stderr, 'neocities-upload: canceled\n');
     assert.deepEqual(run.requests, []);
 });
 
-test('a response that is not JSON crashes the process after the upload was sent', function () {
+test('a response that is not JSON prints a one-line error and exits 1, after the upload was sent', function () {
     var run = runCli([], { credentials: CREDENTIALS, body: '<html>Service Unavailable</html>' }, function (site) {
         writeFiles(site, { 'index.html': 'hi' });
     });
 
-    assert.notEqual(run.status, 0);
+    assert.equal(run.status, 1);
     assert.equal(run.requests.length, 1);
     assert.equal(run.stdout, '');
-    assert.match(run.stderr, /SyntaxError/);
+    assert.equal(run.stderr, 'neocities-upload: neocities.org sent a response that is not JSON\n');
 });

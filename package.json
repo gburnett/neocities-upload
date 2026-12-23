@@ -2,7 +2,6 @@
     "name": "neocities-upload",
     "version": "0.2.0",
     "description": "Upload files to a neocities site",
-    "main": "lib/index.js",
     "dependencies": {
         "minimist": "^1.2.8",
         "neocities": "^0.0.3",
@@ -18,16 +17,15 @@
     ],
     "author": "gburnett",
     "license": "MIT",
-    "preferGlobal": true,
     "bin": {
         "neocities-upload": "lib/index.js"
     },
     "engines": {
-        "node": ">=0.6 <=4.2"
+        "node": ">=22"
     },
     "repository": {
         "type": "git",
-        "url": "git://github.com/gburnett/neocities-upload"
+        "url": "git+https://github.com/gburnett/neocities-upload.git"
     },
     "bugs": {
         "url": "https://github.com/gburnett/neocities-upload/issues"
@@ -35,5 +33,8 @@
     "homepage": "https://github.com/gburnett/neocities-upload",
     "devDependencies": {
         "oxlint": "^1.99.0"
-    }
+    },
+    "files": [
+        "lib"
+    ]
 }

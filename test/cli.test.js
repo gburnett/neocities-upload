@@ -29,6 +29,17 @@ function writeFiles(dir, files) {
     });
 }
 
+// The environment for the CLI process. node --test sets FORCE_COLOR when its
+// own output is a terminal; passed on, it would make console.log colour the
+// CLI's output, so the colour variables are left out.
+function cliEnv(extra) {
+    var env = Object.assign({}, process.env, extra);
+    delete env.FORCE_COLOR;
+    delete env.NO_COLOR;
+    delete env.NODE_DISABLE_COLORS;
+    return env;
+}
+
 // Runs the CLI with the site folder as its working directory.
 // setup(site) may add files, links or folders before the run.
 function runCli(args, config, setup) {
@@ -45,7 +56,7 @@ function runCli(args, config, setup) {
         cwd: site,
         encoding: 'utf8',
         timeout: 10000,
-        env: Object.assign({}, process.env, {
+        env: cliEnv({
             FAKE_CONFIG: JSON.stringify(config),
             FAKE_LOG: logFile
         })

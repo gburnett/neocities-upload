@@ -170,12 +170,13 @@ test('skips symlinks inside the working folder too, to files and to folders', fu
     assert.match(run.stderr, /^Skipping symlink: alias$/m);
 });
 
-test('with an empty folder, still sends an upload request with no files', function () {
-    var run = ok();
+test('with nothing to upload, says so and exits 1 without sending a request', function () {
+    var run = ok(function (site) { writeFiles(site, { '.env': 'hidden only' }); });
 
-    assert.equal(run.status, 0);
-    assert.equal(run.requests.length, 1);
-    assert.deepEqual(run.requests[0].parts, []);
+    assert.equal(run.status, 1);
+    assert.deepEqual(run.requests, []);
+    assert.equal(run.stdout, '');
+    assert.match(run.stderr, /^neocities-upload: no files to upload in .*neocities-upload-site-.*\n$/);
 });
 
 test('prints the response as a single line of JSON and exits 0', function () {
